@@ -359,3 +359,7 @@ For TUI behavior or rendering work, read [TUI map validation](docs/viewers/tui/v
 This project uses Groma. Run `groma agent-instructions` when scanning or curating architecture, or changing scanner or
 architecture-model behavior. Do not edit Groma-owned architecture files directly.
 <!-- groma:end -->
+
+## CI policy
+
+Never use GitHub Actions in this project. Do not create or commit `.github/workflows/` files, ever. If automation is needed, run it locally.
