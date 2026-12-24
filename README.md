@@ -1,14 +1,13 @@
+# groma.md
+
+groma.md scans your source code and writes a first C4 architecture map as plain Markdown files in your repository. You and your coding agent then curate that map into the architecture you would explain to a new teammate.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/lockup-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/lockup.svg">
     <img src=".github/assets/lockup.svg" alt="groma.md" width="300">
   </picture>
-</p>
-
-<p align="center">
-  <strong>Your architecture, alive.</strong><br>
-  A live C4 map of your repository, stored as OKF Markdown in Git.
 </p>
 
 <p align="center">
@@ -33,9 +32,24 @@
   <a href="https://mrlesk.github.io/groma.md/architecture/auto/"><img src=".github/assets/explore-live-map.svg" alt="Explore the live map" width="232" height="48"></a>
 </p>
 
-groma.md scans your code into a first [C4](https://c4model.com) architecture map. Your coding agent curates it into the architecture you would explain to a new teammate, and the map stays open while you and your agents work. Save a file and the map updates. Work on a [Backlog.md](https://github.com/MrLesk/Backlog.md) task and it appears pinned to the components it touches. Everything is plain Markdown in your repository, so architecture changes are reviewed in the same pull request as the code.
+## Contents
 
-Free, MIT-licensed, and local. No account or backend, and groma.md itself calls no AI service: curation uses the coding agent you already work with.
+- [What it does](#what-it-does)
+- [Get started](#get-started)
+- [Work with your agent](#work-with-your-agent)
+- [What you get](#what-you-get)
+- [Plain Markdown, C4, OKF](#plain-markdown-c4-okf)
+- [Languages](#languages)
+- [Development](#development)
+- [Experimental](#experimental)
+- [Documentation and contributing](#documentation-and-contributing)
+- [License](#license)
+
+## What it does
+
+groma.md scans your code into a first [C4](https://c4model.com) map. C4 is a set of layered architecture diagram conventions: systems, containers, and components. Your coding agent curates that first map into the architecture you would explain to a new teammate, and the map stays open while you and your agents work. According to the docs, saving a file refreshes source evidence and detected relationships, and new files become new components. Work on a [Backlog.md](https://github.com/MrLesk/Backlog.md) task and it can be pinned to the components it touches. Everything is plain Markdown in your repository, so architecture changes are reviewed in the same pull request as the code.
+
+groma.md is free, MIT-licensed, and local. There is no account or backend, and groma.md itself calls no AI service: curation uses the coding agent you already work with.
 
 <p align="center">
   <picture>
@@ -51,11 +65,13 @@ Three steps. The scan gives you a first map; your agent turns it into your archi
 
 ### 1. Install
 
+Requirements from `package.json`: Bun 1.4.1 or newer, and Node 20.19.0 or newer. The `groma` command is the CLI (command line interface) entry point at `src/cli.ts`.
+
 ```sh
 npm i -g groma.md backlog.md
 ```
 
-Backlog.md provides the tasks shown on the map; groma.md works without it. macOS requires Apple Silicon.
+Backlog.md provides the tasks shown on the map; groma.md works without it.
 
 ### 2. Scan
 
@@ -64,11 +80,11 @@ cd your-repo
 groma web     # browser map on http://localhost:4747
 ```
 
-On a new project, `groma web` walks you through project setup and scanner selection, then runs the first scan. The scan is deterministic: it turns your source into components and the relationships a scanner can detect. That first map is a starting point you can recognize and navigate, not your architecture yet.
+On a new project, `groma web` walks you through project setup and scanner selection, then runs the first scan. A scanner is the per-language part of groma.md that reads source and reports components and relationships. The scan is deterministic: it turns your source into components and the relationships a scanner can detect. That first map is a starting point you can recognize and navigate, not your architecture yet.
 
 ### 3. Curate with your agent
 
-Your coding agent turns the first scan into architecture. It reads the code, names responsibilities, merges records that belong together, and adds the relationships the scanner cannot see. Keep the map open while it works: every change it makes appears on the map. Ask your agent:
+Your coding agent turns the first scan into architecture. It reads the code, names responsibilities, merges records that belong together, and adds the relationships the scanner cannot see. Keep the map open while it works so you can see each change it makes. Ask your agent:
 
 ```text
 Read the current groma.md architecture with `groma agent-instructions` and `groma view --plain`. Compare it with the source code, then annotate the architecture so it reflects the code: combine records that share a responsibility, add missing overviews and relationships, and keep Backlog.md task links current. Use groma.md's CLI for architecture changes, then summarize what you changed.
@@ -88,17 +104,17 @@ groma view src/orders.ts    # the owner of this file and its relationships
 
 ## What you get
 
-- <img src=".github/assets/features/browser-map.svg" width="20" height="20" alt=""> **A browser map you can walk.** Zoom from systems to containers to components. Select anything to read what it does and open the source behind it. [Browser guide](docs/viewers/web/index.md)
+- <img src=".github/assets/features/browser-map.svg" width="20" height="20" alt=""> **Browser map.** Zoom from systems to containers to components, select anything to read what it does and open the source behind it. [Browser guide](docs/viewers/web/index.md)
 - <img src=".github/assets/features/live-updates.svg" width="20" height="20" alt=""> **Live updates.** Saving code refreshes source evidence and detected relationships; new files become new components.
 - <img src=".github/assets/features/relationships.svg" width="20" height="20" alt=""> **Relationships and flows.** Describe how components interact, then chain relationships into named flows readers can step through. [Relationships and flows](docs/component-markdown.md)
-- <img src=".github/assets/features/drafts.svg" width="20" height="20" alt=""> **Drafts.** Sketch systems, containers, and components before they exist. They appear dashed beside the real ones until a scan matches their code and you accept them. [Draft lifecycle](docs/product-model.md#drafts)
-- <img src=".github/assets/features/work.svg" width="20" height="20" alt=""> **See work across the architecture.** Backlog.md tasks pin where people and agents are working; select one to highlight the components it touches and inspect its changes without leaving the map. [Task links](docs/agent-instructions/backlog.md)
-- <img src=".github/assets/features/history.svg" width="20" height="20" alt=""> **Explore past architecture with its code.** Open an earlier revision and inspect the source from that same commit, down to functions and methods.
-- <img src=".github/assets/features/publish.svg" width="20" height="20" alt=""> **Publish a static site.** `groma export ./site` captures the working tree with architecture, flows, and source. Add `--revision <commit>` for one commit or `--from <base> --revision <head>` for a comparison. Exports contain no task data. Scanning and hosting run separately. [Static publication](docs/viewers/web/index.md#static-publication)
+- <img src=".github/assets/features/drafts.svg" width="20" height="20" alt=""> **Drafts.** Sketch systems, containers, and components before they exist; they appear dashed beside the real ones until a scan matches their code and you accept them. [Draft lifecycle](docs/product-model.md#drafts)
+- <img src=".github/assets/features/work.svg" width="20" height="20" alt=""> **Task links.** Backlog.md tasks pin where people and agents are working; select one to highlight the components it touches. [Task links](docs/agent-instructions/backlog.md)
+- <img src=".github/assets/features/history.svg" width="20" height="20" alt=""> **Revisions.** Open an earlier revision and inspect the source from that same commit, down to functions and methods.
+- <img src=".github/assets/features/publish.svg" width="20" height="20" alt=""> **Static export.** `groma export ./site` captures the working tree with architecture, flows, and source. Add `--revision <commit>` for one commit or `--from <base> --revision <head>` for a comparison. Exports contain no task data. Scanning and hosting run separately. [Static publication](docs/viewers/web/index.md#static-publication)
 
 ## Plain Markdown, C4, OKF
 
-The architecture lives in a `groma/` folder as an [Open Knowledge Format 0.2](https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/main/SPEC.md) bundle: one Markdown document per element, plus records for relationships, flows, and drafts. C4 gives the structure, OKF keeps it portable, and the documents stay readable without groma.md. [Architecture Markdown contract](docs/component-markdown.md)
+The architecture lives in a `groma/` folder as an OKF bundle, where OKF stands for Open Knowledge Format, version 0.2: one Markdown document per element, plus records for relationships, flows, and drafts. C4 gives the structure, OKF keeps it portable, and the documents stay readable without groma.md. [Architecture Markdown contract](docs/component-markdown.md)
 
 ## Languages
 
@@ -116,13 +132,27 @@ The architecture lives in a `groma/` folder as an [Open Knowledge Format 0.2](ht
 | [Rust](docs/scanners/rust/index.md) | ✅ Available |
 | [PHP](docs/scanners/php/index.md) | ✅ Available |
 | [Swift](docs/scanners/swift/index.md) | ✅ Available |
-| Your favorite language or framework | [Submit an issue with your request](https://github.com/MrLesk/Groma.md/issues) |
+| Your favorite language or framework | [Submit an issue with your request](https://github.com/awdemos/groma.md/issues) |
 
 More languages arrive as [scanner plugins](docs/scanners/creating-a-plugin.md); add your own with `groma scanner add`. Each scanner's page describes what it reads. See [which relationships groma.md detects](docs/relationship-inference.md#current-inference-rule).
 
+## Development
+
+This repository is TypeScript, run through Bun. The scripts in `package.json`:
+
+```sh
+bun run cli        # run the CLI from source (bun src/cli.ts)
+bun run build      # bun scripts/build.ts
+bun run typecheck  # tsc --noEmit
+bun run test       # node tests plus the Bun viewer tests
+bun run check      # biome lint, scrollbar lint, typecheck, test
+```
+
+See the [contributing guide](CONTRIBUTING.md) for the rest.
+
 ## Experimental
 
-groma.md is an early prototype. Review the first scan before treating it as your architecture, expect rough edges, and check exports before sharing them, since they include source code. Report problems in [Issues](https://github.com/MrLesk/Groma.md/issues).
+groma.md is an early prototype. Review the first scan before treating it as your architecture, expect rough edges, and check exports before sharing them, since they include source code. Report problems in [Issues](https://github.com/awdemos/groma.md/issues). This repository is a fork; upstream issues live at the [MrLesk repository](https://github.com/MrLesk/Groma.md/issues).
 
 ## Documentation and contributing
 
